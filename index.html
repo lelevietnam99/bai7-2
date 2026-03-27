@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Lục Thư - Bài II (Bản Full Giáo Trình)</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #333;
+            --border-color: #000;
+            --highlight: #e74c3c;
+            --modal-bg: rgba(0, 0, 0, 0.6);
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1, h2 { text-align: center; margin: 5px 0; font-size: 1.3rem; }
+        .instruction { font-weight: bold; font-size: 1.1rem; margin: 20px 0; }
+        
+        /* Bảng chữ Hán */
+        .hanzi-table {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            border-top: 1px solid var(--border-color);
+            border-left: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            background-color: #fffacd;
+        }
+        .cell {
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 2px;
+            color: #ff0000;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'SimSun', 'Kaiti', serif;
+        }
+
+        /* Phần trả lời */
+        .answer-section { font-size: 1.2rem; margin-bottom: 20px; }
+        .category-title { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+        .toggle-btn {
+            background-color: #e0e0e0; border: 1px solid #ccc; padding: 5px 15px; font-size: 0.9rem; cursor: pointer; border-radius: 4px; font-weight: bold;
+        }
+        .toggle-btn:hover { background-color: #d0d0d0; }
+        .answer-list { display: none; flex-wrap: wrap; gap: 10px; padding-left: 20px; color: #ff0000; font-family: 'SimSun', serif; font-size: 1.4rem;}
+        .answer-list.active { display: flex; align-items: center; }
+        
+        .answer-item {
+            cursor: pointer;
+            padding: 2px 8px;
+            background-color: #e8f4f8;
+            border: 1px solid #bce8f1;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        .answer-item:hover { background-color: #3498db; color: white; transform: scale(1.1); border-color: #3498db; }
+        .comma { color: #333; font-family: Arial, sans-serif; font-size: 1.2rem; }
+
+        /* Cửa sổ chi tiết (Modal) */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--modal-bg);
+            align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; animation: fadeIn 0.3s; }
+        .modal-content {
+            background-color: #fff; padding: 30px; border-radius: 10px; width: 90%; max-width: 500px;
+            position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.3); font-family: Arial, sans-serif;
+        }
+        .close-btn {
+            position: absolute; top: 10px; right: 15px; font-size: 28px; font-weight: bold; color: #aaa; cursor: pointer;
+        }
+        .close-btn:hover { color: #000; }
+        .modal-header { display: flex; align-items: center; gap: 20px; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 15px; }
+        .modal-char { font-size: 4rem; color: var(--highlight); line-height: 1; font-family: 'SimSun', serif; }
+        .modal-info p { margin: 5px 0; font-size: 1.1rem; }
+        .modal-info .pinyin { font-size: 1.4rem; font-weight: bold; color: #2c3e50; }
+        .modal-info .type { display: inline-block; background: #2c3e50; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.9rem; }
+        .explanation-box { background-color: #fff8e1; padding: 15px; border-left: 4px solid #f39c12; border-radius: 4px; font-size: 1.05rem; line-height: 1.5; }
+        .poem { font-style: italic; color: #2980b9; margin-top: 10px; display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <h1>BÀI KIỂM TRA LẦN 7 Ở NHÀ - Môn : Hán cổ</h1>
+    <h2>HỌC KỲ 1 NĂM 1 KHÓA X - KHOA PHẬT HỌC TỪ XA</h2>
+    <p class="instruction">II. Cho biết các chữ đã cho dưới đây thuộc cách cấu tạo nào trong Lục thư (Click vào chữ để xem giải thích)</p>
+
+    <div class="hanzi-table" id="hanziTable"></div>
+
+    <div id="answerContainer"></div>
+
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-char" id="modalChar"></div>
+                <div class="modal-info">
+                    <p class="pinyin" id="modalPinyin"></p>
+                    <p><span class="type" id="modalType"></span></p>
+                </div>
+            </div>
+            <div class="explanation-box">
+                <strong>Mẹo ghi nhớ (Mnemonics):</strong> <span id="modalMnemonic"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gridChars = [
+            "安", "本", "採", "艸", "精", "尘", "川", "湖", "電", "二", "好", "好", "禾", "和", "胡",
+            "萌", "信", "閒", "雨", "蝴", "月", "火", "吉", "尖", "金", "睛", "中", "看", "口", "離",
+            "林", "令", "米", "灭", "明", "木", "男", "開", "气", "青", "清", "糊", "晴", "長", "囚",
+            "日", "曰", "三", "森", "山", "上", "上", "少", "石", "水", "天", "田", "土", "王", "問",
+            "下", "下", "仙", "情", "煳", "休", "一", "道", "玉", "月", "瑚", "雲", "請", "众", "竹"
+        ];
+
+        // TỪ ĐIỂN ĐƯỢC TRÍCH XUẤT 100% TỪ GIÁO TRÌNH
+        const dictionary = {
+            "日": { p: "Nhật (Mặt trời / Ngày)", m: "Vẽ mô phỏng mặt trời. Theo Chuyển chú: Mặt trời chuyển thành nghĩa 'ngày'. <span class='poem'>Lưỡng nhật bình đầu nhật.</span>" },
+            "月": { p: "Nguyệt (Mặt trăng / Tháng)", m: "Vẽ mô phỏng mặt trăng. Theo Chuyển chú: Mặt trăng có nghĩa 'tháng'." },
+            "川": { p: "Xuyên (Sông)", m: "Vẽ mô phỏng dòng nước chảy." },
+            "田": { p: "Điền (Ruộng)", m: "Vẽ mô phỏng thửa ruộng." },
+            "山": { p: "Sơn (Núi)", m: "Vẽ mô phỏng hình ngọn núi. <span class='poem'>Tứ sơn điên đảo sơn.</span>" },
+            "王": { p: "Vương (Vua)", m: "Trời - Đất - Người (3 nét hoành) kết hợp lại bằng nét sổ, ý nói ông vua làm chủ khắp 3 cõi. <span class='poem'>Lưỡng vương tranh nhất quốc.</span>" },
+            "口": { p: "Khẩu (Miệng)", m: "Vẽ mô phỏng hình cái miệng. <span class='poem'>Tứ khẩu tung hoành gian.</span>" },
+            "水": { p: "Thủy (Nước)", m: "Vẽ mô phỏng hình dòng nước." },
+            "火": { p: "Hỏa (Lửa)", m: "Vẽ mô phỏng hình ngọn lửa." },
+            "土": { p: "Thổ (Đất)", m: "Vẽ mô phỏng hình đống đất." },
+            "玉": { p: "Ngọc (Đá quý)", m: "Hình ảnh chuỗi ngọc xâu lại." },
+            "石": { p: "Thạch (Đá)", m: "Hình vẽ hòn đá dưới vách núi." },
+            "金": { p: "Kim (Vàng)", m: "Quặng kim loại dưới lòng đất." },
+            "木": { p: "Mộc (Cây)", m: "Vẽ mô phỏng hình cái cây." },
+            "竹": { p: "Trúc (Cây tre)", m: "Hình cành tre có lá rủ xuống." },
+            "禾": { p: "Hòa (Cây lúa)", m: "Hình cây lúa trĩu hạt." },
+            "艸": { p: "Thảo (Cỏ)", m: "Hình cây cỏ mọc lên." },
+            "米": { p: "Mễ (Gạo)", m: "Hình các hạt gạo." },
+            "气": { p: "Khí (Không khí)", m: "Hơi nước bốc lên." },
+            "雲": { p: "Vân (Mây)", m: "Hình đám mây trên trời." },
+            "雨": { p: "Vũ (Mưa)", m: "Mô phỏng những giọt mưa rơi." },
+            "電": { p: "Điện (Chớp)", m: "Ánh chớp lóe lên." },
+            "上": { p: "Thượng (Trên / Đi lên)", m: "Chỉ sự: Vẽ vạch ngang, rồi đánh dấu bên trên. Chuyển chú: Nghĩa 'ở trên' chuyển thành 'đi lên', đọc là thướng." },
+            "下": { p: "Hạ (Dưới / Đi xuống)", m: "Chỉ sự: Vẽ vạch ngang, rồi đánh dấu bên dưới. Chuyển chú: Nghĩa 'ở dưới' chuyển thành 'đi xuống', đọc là há." },
+            "一": { p: "Nhất (Một)", m: "Sắp xếp ký hiệu vạch ngang để chỉ số lượng là 1." },
+            "二": { p: "Nhị (Hai)", m: "Sắp xếp ký hiệu để chỉ số lượng là 2." },
+            "三": { p: "Tam (Ba)", m: "Sắp xếp ký hiệu để chỉ số lượng là 3." },
+            "採": { p: "Thái (Hái)", m: "Bộ mộc (cây) với trảo (tay) ở trên là dùng tay để lấy trái cây: là hái. Thêm bộ thủ càng nhấn mạnh hành động." },
+            "安": { p: "An (Yên ổn)", m: "Gồm nữ (đàn bà) ở dưới miên (mái nhà); trong nhà có người phụ nữ chăm lo thì yên ổn." },
+            "好": { p: "Hảo / Hiếu (Tốt / Thích)", m: "Hội ý: Mẹ (nữ) đứng gần con (tử) là điều tuyệt vời và tốt đẹp nhất. Giả tá: Hảo (tốt) mượn dùng thành Hiếu (thích)." },
+            "明": { p: "Minh (Sáng)", m: "Gồm nhật (mặt trời) và nguyệt (mặt trăng) nên có nghĩa là sáng." },
+            "本": { p: "Bản/Bổn (Gốc rễ)", m: "Dùng chữ Mộc và thêm gạch ngang ở dưới biểu thị phần gốc của cây." },
+            "众": { p: "Chúng (Đông người)", m: "Nhiều người, đông người, được tạo thành bằng cách ghép 3 chữ nhân." },
+            "林": { p: "Lâm (Rừng)", m: "Rừng nơi có nhiều cây, có hai chữ Mộc xếp hàng đứng cạnh nhau." },
+            "森": { p: "Sâm (Rừng rậm)", m: "Rừng rậm nơi có rất nhiều cây, tạo thành bằng cách ghép ba chữ Mộc." },
+            "休": { p: "Hưu (Nghỉ ngơi)", m: "Ghép từ bộ nhân đứng và chữ Mộc, nghĩa là 'người dựa vào gốc cây', biểu thị sự nghỉ ngơi." },
+            "信": { p: "Tín (Lòng tin)", m: "Gồm nhân (người) + ngôn (lời nói). Nghĩa là lời người nói đáng tin, hoặc con người đã nói ra thì phải giữ lời." },
+            "囚": { p: "Tù (Bị tù)", m: "Người (nhân) bị nhốt lại ở trong (vi) có nghĩa là bị tù." },
+            "閒": { p: "Nhàn (Nhàn rỗi)", m: "Nguyệt lai môn hạ nhàn (Ánh trăng lọt qua cửa)." },
+            "天": { p: "Thiên (Trời)", m: "Nhất đại vi thiên (Số một và chữ Đại)." },
+            "問": { p: "Vấn (Hỏi)", m: "Gồm chữ môn (cửa) và chữ khẩu (miệng). Nghĩa là muốn hỏi thì phải đến cửa nhà người ta mà hỏi." },
+            "男": { p: "Nam (Đàn ông)", m: "Gồm chữ điền (ruộng) và chữ lực (sức mạnh). Người đàn ông phải bỏ sức ra cày ruộng." },
+            "仙": { p: "Tiên (Thần tiên)", m: "Muốn đắc đạo thành tiên thì con người (nhân) phải lên núi (sơn) tu luyện." },
+            "吉": { p: "Cát (Tốt lành)", m: "Kẻ sĩ khi nói (khẩu) là phải nói ra những điều hay lẽ đẹp." },
+            "看": { p: "Khán (Nhìn, xem)", m: "Trên là bộ thủ (tay), dưới là bộ mục (mắt), lấy tay che mắt để nhìn." },
+            "灭": { p: "Diệt (Tắt)", m: "Lửa (hỏa) lấy gì đó đậy lên thì sẽ bị tắt." },
+            "尖": { p: "Tiêm (Nhọn)", m: "Cái gì lớn (đại) mà nhỏ (tiểu) dần thì sẽ nhọn." },
+            "尘": { p: "Trần (Bụi bặm)", m: "Thổ (đất) mà tiểu (nhỏ): đất nhỏ là bụi." },
+            "湖": { p: "Hồ (Ao hồ)", m: "Cấu tạo bởi nước (thủy) và âm hồ (họ) thành ao hồ." },
+            "蝴": { p: "Hồ (Hồ điệp)", m: "Con bươm bướm (mượn âm Hồ, ghép bộ Trùng)." },
+            "瑚": { p: "Hô (San hô)", m: "San hô (mượn âm Hồ, ghép bộ Ngọc)." },
+            "糊": { p: "Hồ (Dính / Lộn xộn)", m: "Dính, hồ để dán, hoặc hồ đồ lộn xộn (ghép bộ Mễ)." },
+            "煳": { p: "Hồ (Khê, khét)", m: "Khê, khét, cháy (ghép bộ Hỏa)." },
+            "清": { p: "Thanh (Trong)", m: "Màu xanh (thanh) kết hợp bộ Thủy chỉ nước trong." },
+            "請": { p: "Thỉnh (Mời, cầu xin)", m: "Bộ Ngôn kết hợp âm Thanh." },
+            "情": { p: "Tình (Tình cảm, tình trạng)", m: "Bộ Tâm kết hợp âm Thanh." },
+            "晴": { p: "Tình (Tạnh mưa, trời trong)", m: "Bộ Nhật kết hợp âm Thanh." },
+            "睛": { p: "Tình (Con ngươi, mắt)", m: "Bộ Mục kết hợp âm Thanh." },
+            "精": { p: "Tinh (Thuần, sạch, tốt)", m: "Gạo (mễ) giã trắng (thanh), thuần, sạch, tốt đẹp." },
+            "曰": { p: "Viết (Nói)", m: "Chuyển chú từ bộ Khẩu." },
+            "少": { p: "Thiểu / Thiếu", m: "Thiểu = ít / Thiếu = nhỏ tuổi. Chữ 'thiểu' chuyển chú đọc thành 'thiếu'." },
+            "中": { p: "Trung / Trúng", m: "Trung = ở giữa / Trúng = đúng, được. Chữ 'trúng' chuyển chú thành 'trung'." },
+            "長": { p: "Trường / Trưởng", m: "Giả tá: Trường (dài) mượn thành Trưởng (lớn)." },
+            "和": { p: "Hòa / Họa", m: "Giả tá: Hòa (sự hòa hợp) mượn thành Họa (xướng họa)." },
+            "令": { p: "Lệnh / Huyện lệnh", m: "Giả tá: Lệnh (hiệu lệnh) mượn thành Lệnh (huyện lệnh)." },
+            "離": { p: "Ly (Chia lìa)", m: "Giả tá: Ban đầu là tên chim, sau được dùng với nghĩa mới là 'lìa' (ly biệt, phân ly)." },
+            "道": { p: "Đạo (Đạo đức)", m: "Giả tá: Chữ Hội ý mang nghĩa gốc 'con đường', mượn dùng làm chữ 'đạo' trong 'đạo đức'." },
+            "開": { p: "Khai (Mở)", m: "Hai tay tháo then cửa (môn) để mở ra." },
+            "萌": { p: "Manh (Mọc mầm)", m: "Thảo (cỏ) kết hợp Minh (sáng) -> Cỏ đâm chồi đón ánh sáng." },
+            "胡": { p: "Hồ (Họ Hồ)", m: "Đóng vai trò gợi âm cho loạt chữ Hình thanh (Hồ, Hô...)." },
+            "青": { p: "Thanh (Màu xanh)", m: "Đóng vai trò gợi âm cho loạt chữ Hình thanh (Tinh, Tình, Thỉnh...)." }
+        };
+
+        const tableDiv = document.getElementById('hanziTable');
+        gridChars.forEach(char => { tableDiv.innerHTML += `<div class="cell">${char}</div>`; });
+
+        const categories = [
+            { id: 'tuonghinh', name: '1. Tượng hình: 21 chữ', answers: ["艸", "川", "口", "山", "木", "日", "水", "气", "月", "月", "火", "石", "田", "禾", "竹", "米", "青", "長", "雨", "金", "離"] },
+            { id: 'chisu', name: '2. Chỉ sự: 5 chữ', answers: ["一", "二", "三", "上", "下"] },
+            { id: 'hoiy', name: '3. Hội ý: 23 chữ', answers: ["安", "採", "尘", "好", "好", "萌", "信", "閒", "尖", "中", "看", "林", "令", "灭", "明", "男", "開", "晴", "囚", "上", "下", "众", "休"] },
+            { id: 'hinhthanh', name: '4. Hình thanh: 14 chữ', answers: ["精", "湖", "電", "和", "胡", "蝴", "睛", "清", "糊", "問", "情", "煳", "瑚", "請"] },
+            { id: 'chuyenchu', name: '5. Chuyển chú: 6 chữ', answers: ["曰", "玉", "王", "天", "少", "本"] },
+            { id: 'giata', name: '6. Giả tá: 6 chữ', answers: ["吉", "道", "森", "雲", "仙", "土"] }
+        ];
+
+        function getLucthuName(charToCheck) {
+            for (let cat of categories) {
+                if (cat.answers.includes(charToCheck)) return cat.name.split(':')[0].substring(3);
+            }
+            return "Chưa phân loại";
+        }
+
+        const answerContainer = document.getElementById('answerContainer');
+        categories.forEach(cat => {
+            const section = document.createElement('div');
+            section.className = 'answer-section';
+            section.innerHTML = `
+                <div class="category-title">
+                    <span>${cat.name}:</span>
+                    <button class="toggle-btn" onclick="toggleList('${cat.id}')">Hiện đáp án</button>
+                </div>
+                <div class="answer-list" id="${cat.id}"></div>
+            `;
+            const list = section.querySelector('.answer-list');
+            cat.answers.forEach((char, index) => {
+                const isLast = index === cat.answers.length - 1;
+                list.innerHTML += `
+                    <span class="answer-item" onclick="openModal('${char}')">${char}</span>
+                    ${!isLast ? '<span class="comma">,</span>' : ''}
+                `;
+            });
+            answerContainer.appendChild(section);
+        });
+
+        window.toggleList = function(id) {
+            const list = document.getElementById(id);
+            const btn = list.previousElementSibling.querySelector('.toggle-btn');
+            if (list.classList.contains('active')) {
+                list.classList.remove('active');
+                btn.textContent = 'Hiện đáp án';
+            } else {
+                list.classList.add('active');
+                btn.textContent = 'Ẩn đáp án';
+            }
+        }
+
+        const modal = document.getElementById('detailModal');
+        window.openModal = function(char) {
+            const data = dictionary[char] || { p: "Đang cập nhật", m: "Đang cập nhật thông tin." };
+            const type = getLucthuName(char);
+
+            document.getElementById('modalChar').textContent = char;
+            document.getElementById('modalPinyin').textContent = data.p;
+            document.getElementById('modalType').textContent = "Loại: " + type;
+            document.getElementById('modalMnemonic').innerHTML = data.m;
+
+            modal.classList.add('active');
+        }
+        window.closeModal = function() { modal.classList.remove('active'); }
+        window.onclick = function(event) { if (event.target == modal) { closeModal(); } }
+    </script>
+</body>
+</html>
